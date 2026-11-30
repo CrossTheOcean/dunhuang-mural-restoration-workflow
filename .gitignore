@@ -1,0 +1,59 @@
+# Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*
+*secret*
+
+# Local and internal records
+.workbuddy/
+.vscode/
+.idea/
+.DS_Store
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Runtime records
+logs/
+state/
+storage/
+*.db
+*.sqlite
+*.log
+
+# Research data and outputs
+data/
+datasets/
+outputs/
+results/
+cache/
+
+# Models
+checkpoints/
+checkpoint-*/
+training_output*/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+
+# Third-party documents and archives
+papers/
+*.pdf
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# Generated media
+*.mp3
+*.mp4
+*.mov

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mural image provenance manifest",
+  "description": "JSON array converted from the provenance CSV with explicit scalar types.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "record_id",
+      "run_id",
+      "record_role",
+      "split",
+      "source_dataset",
+      "source_record_id",
+      "source_url",
+      "source_license",
+      "file_sha256",
+      "width",
+      "height",
+      "image_class",
+      "processing_history",
+      "ai_processing_declared",
+      "mask_source",
+      "train_val_test_overlap_check",
+      "human_review_status",
+      "decision"
+    ],
+    "properties": {
+      "record_id": { "type": "string", "minLength": 1 },
+      "run_id": { "type": "string", "minLength": 1 },
+      "record_role": { "enum": ["ground_truth", "damaged", "mask", "standalone"] },
+      "split": { "enum": ["train", "validation", "test", "quarantine"] },
+      "source_dataset": { "type": "string", "minLength": 1 },
+      "source_record_id": { "type": "string", "minLength": 1 },
+      "source_url": { "type": "string", "format": "uri" },
+      "source_license": { "type": "string", "minLength": 1 },
+      "original_creator": { "type": "string" },
+      "acquisition_date": { "type": "string", "format": "date" },
+      "file_sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" },
+      "width": { "type": "integer", "minimum": 1 },
+      "height": { "type": "integer", "minimum": 1 },
+      "image_class": { "enum": ["original_scan", "processed", "unresolved"] },
+      "processing_history": { "type": "string", "minLength": 1 },
+      "ai_processing_declared": { "type": "boolean" },
+      "ground_truth_record_id": { "type": "string" },
+      "damaged_record_id": { "type": "string" },
+      "mask_record_id": { "type": "string" },
+      "mask_source": { "type": "string", "minLength": 1 },
+      "mask_generator_version": { "type": "string" },
+      "mask_seed": { "type": ["integer", "null"] },
+      "near_duplicate_group": { "type": "string" },
+      "train_val_test_overlap_check": { "enum": ["passed", "failed", "pending"] },
+      "spectrum_screen_score": { "type": ["number", "null"] },
+      "noise_screen_score": { "type": ["number", "null"] },
+      "artifact_screen_score": { "type": ["number", "null"] },
+      "human_review_status": { "enum": ["pending", "reviewed", "needs_second_review"] },
+      "human_reviewer": { "type": "string" },
+      "review_date": { "type": "string", "format": "date" },
+      "decision": { "enum": ["include", "exclude", "quarantine", "pending"] },
+      "decision_reason": { "type": "string" },
+      "notes": { "type": "string" }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": { "record_role": { "const": "damaged" } },
+          "required": ["record_role"]
+        },
+        "then": {
+          "required": ["ground_truth_record_id", "mask_record_id"],
+          "properties": {
+            "ground_truth_record_id": { "minLength": 1 },
+            "mask_record_id": { "minLength": 1 }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": { "record_role": { "const": "mask" } },
+          "required": ["record_role"]
+        },
+        "then": {
+          "required": ["damaged_record_id"],
+          "properties": {
+            "damaged_record_id": { "minLength": 1 }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": { "decision": { "enum": ["include", "exclude", "quarantine"] } },
+          "required": ["decision"]
+        },
+        "then": {
+          "required": ["decision_reason"],
+          "properties": { "decision_reason": { "minLength": 1 } }
+        }
+      },
+      {
+        "if": {
+          "properties": { "decision": { "const": "include" } },
+          "required": ["decision"]
+        },
+        "then": {
+          "properties": {
+            "human_review_status": { "const": "reviewed" },
+            "train_val_test_overlap_check": { "const": "passed" }
+          }
+        }
+      }
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,123 @@
+# Example only. Replace all placeholders and verify adapters before training.
+schema_version: "1.0"
+run:
+  run_id: "example-lora-sd15"
+  title: "LoRA data-source comparison example"
+  status: "planned"
+  hypothesis: "Replace with a preregistered and falsifiable hypothesis."
+  preregistered_at: "fill-me"
+  code_commit: "fill-me"
+  parent_run_id: null
+
+data:
+  provenance_manifest: "fill-me"
+  dataset_version: "fill-me"
+  train_manifest: "fill-me"
+  validation_manifest: "fill-me"
+  test_manifest: "fill-me"
+  source_arm: "verified_original_scans"
+  split_before_damage_generation: true
+  overlap_checks:
+    filename: true
+    phash: true
+    ssim: true
+  mask:
+    source: "programmatic"
+    generator_version: "fill-me"
+    seed: 42
+    fill_value: 0
+    foreground_value: 1
+    background_value: 0
+
+environment:
+  python: "fill-me"
+  torch: "fill-me"
+  diffusers: "fill-me"
+  peft: "fill-me"
+  transformers: "fill-me"
+  accelerate: "fill-me"
+  hardware: "fill-me"
+  precision: "fill-me"
+
+model:
+  family: "stable-diffusion-inpainting"
+  base_model: "runwayml/stable-diffusion-inpainting"
+  base_model_revision: "fill-me"
+  base_model_sha256: "fill-me"
+  adapter_path: "fill-me"
+  adapter_sha256: "fill-me"
+  lora_rank: 8
+  lora_alpha: 16
+  lora_dropout: 0.1
+  target_modules:
+    - to_q
+    - to_k
+    - to_v
+    - to_out.0
+  adapter_activation_verified: false
+  target_module_hits: {}
+
+training:
+  enabled: true
+  loss: "latent_mse"
+  learning_rate: 0.00002
+  batch_size: 4
+  gradient_accumulation: 2
+  epochs: null
+  max_steps: null
+  seed: 42
+  checkpoint_selection: "validation_metric"
+  early_stopping_rule: "preregister-before-training"
+  independent_variables:
+    - data_provenance_arm
+  controlled_variables:
+    - model_configuration
+    - optimization_budget_definition
+    - inference_configuration
+    - frozen_test_set
+
+inference:
+  sampler: "DDIM"
+  steps: 50
+  guidance_scale: 7.5
+  seed: 42
+  prompt: ""
+  negative_prompt: ""
+  resolution: 512
+  raw_decode_output_required: true
+  composite_output_separate: true
+
+evaluation:
+  test_set_version: "fill-me"
+  expected_sample_count: null
+  full_image_primary: true
+  metrics:
+    - PSNR
+    - SSIM
+    - LPIPS
+  mask_diagnostics:
+    composite: false
+    region_only: true
+  expert_review_reference_psnr_db: null
+  reference_is_not_industry_standard: true
+  stratification_fields: []
+
+artifacts:
+  environment_manifest: "fill-me"
+  cleaning_report: "fill-me"
+  adapter_verification: "fill-me"
+  training_log: "fill-me"
+  best_checkpoint: "fill-me"
+  raw_output_manifest: "fill-me"
+  metrics_csv: "fill-me"
+  failure_cases: "fill-me"
+  evaluation_report: "fill-me"
+  expert_review: "fill-me"
+
+release:
+  status: "not_approved"
+  credentials_scan_passed: false
+  license_matrix_completed: false
+  third_party_images_included: false
+  third_party_pdfs_included: false
+  clean_clone_verified: false

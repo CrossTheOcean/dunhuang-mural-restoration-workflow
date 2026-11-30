@@ -1,0 +1,113 @@
+schema_version: "1.0"
+run:
+  run_id: ""
+  title: ""
+  status: "planned"
+  hypothesis: ""
+  preregistered_at: ""
+  code_commit: ""
+  parent_run_id: null
+
+data:
+  provenance_manifest: ""
+  dataset_version: ""
+  train_manifest: ""
+  validation_manifest: ""
+  test_manifest: ""
+  source_arm: ""
+  split_before_damage_generation: true
+  overlap_checks:
+    filename: true
+    phash: true
+    ssim: true
+  mask:
+    source: ""
+    generator_version: ""
+    seed: null
+    fill_value: null
+    foreground_value: 1
+    background_value: 0
+
+environment:
+  python: ""
+  torch: ""
+  diffusers: ""
+  peft: ""
+  transformers: ""
+  accelerate: ""
+  hardware: ""
+  precision: ""
+
+model:
+  family: ""
+  base_model: ""
+  base_model_revision: ""
+  base_model_sha256: ""
+  adapter_path: ""
+  adapter_sha256: ""
+  lora_rank: null
+  lora_alpha: null
+  lora_dropout: null
+  target_modules: []
+  adapter_activation_verified: false
+  target_module_hits: {}
+
+training:
+  enabled: true
+  loss: ""
+  learning_rate: null
+  batch_size: null
+  gradient_accumulation: null
+  epochs: null
+  max_steps: null
+  seed: null
+  checkpoint_selection: ""
+  early_stopping_rule: ""
+  independent_variables: []
+  controlled_variables: []
+
+inference:
+  sampler: ""
+  steps: null
+  guidance_scale: null
+  seed: null
+  prompt: ""
+  negative_prompt: ""
+  resolution: null
+  raw_decode_output_required: true
+  composite_output_separate: true
+
+evaluation:
+  test_set_version: ""
+  expected_sample_count: null
+  full_image_primary: true
+  metrics:
+    - PSNR
+    - SSIM
+    - LPIPS
+  mask_diagnostics:
+    composite: false
+    region_only: true
+  expert_review_reference_psnr_db: null
+  reference_is_not_industry_standard: true
+  stratification_fields: []
+
+artifacts:
+  environment_manifest: ""
+  cleaning_report: ""
+  adapter_verification: ""
+  training_log: ""
+  best_checkpoint: ""
+  raw_output_manifest: ""
+  metrics_csv: ""
+  failure_cases: ""
+  evaluation_report: ""
+  expert_review: ""
+
+release:
+  status: "not_approved"
+  credentials_scan_passed: false
+  license_matrix_completed: false
+  third_party_images_included: false
+  third_party_pdfs_included: false
+  clean_clone_verified: false

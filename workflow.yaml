@@ -1,0 +1,155 @@
+schema_version: "1.0"
+name: "Dunhuang mural digital restoration research workflow"
+scope: "Research on digital image copies; not a physical conservation protocol"
+run_statuses:
+  - planned
+  - running
+  - completed
+  - blocked
+  - superseded
+required_run_identity:
+  - run_id
+  - code_commit
+  - dataset_version
+  - config_sha256
+  - checkpoint_sha256
+  - raw_output_manifest
+  - evaluation_code_version
+stages:
+  - id: 0
+    name: "Research scope and preregistration"
+    inputs: [research_question, authorized_data, candidate_models]
+    actions:
+      - "Define digital-only research scope"
+      - "Register hypotheses, variables, metrics and failure rules"
+      - "Register review and disclosure procedures"
+    outputs: [versioned_protocol, ethics_statement, run_id]
+    gates:
+      - "No physical intervention is implied"
+      - "Decision rules are registered before results"
+  - id: 1
+    name: "Interactive baseline"
+    inputs: [authorized_demo_images, interactive_application, inference_engine]
+    actions:
+      - "Run upload, human masking, inference and comparison"
+      - "Record actual engines and fallback behavior"
+      - "Treat general vision outputs as candidate observations"
+    outputs: [confirmed_masks, demo_results, engine_records]
+    gates:
+      - "No independent damage-segmentation claim"
+      - "Every result is traceable to an engine"
+  - id: 2
+    name: "Data rights and image-level provenance"
+    inputs: [candidate_images, source_records, licenses, processing_history]
+    actions:
+      - "Register sources, rights, processing and hashes"
+      - "Separate original scans, processed images and unresolved images"
+      - "Link ground truth, damaged input and mask records"
+    outputs: [provenance_manifest, license_matrix, exclusion_records]
+    gates:
+      - "Clean pool excludes processed and unresolved images"
+      - "Source and split counts reconcile"
+  - id: 3
+    name: "Screening deduplication and splitting"
+    inputs: [provenance_manifest, verified_candidates]
+    actions:
+      - "Run spectral, noise and artifact screens"
+      - "Group near duplicates with pHash and SSIM"
+      - "Split by source group before synthetic damage generation"
+      - "Human-review uncertain decisions"
+    outputs: [cleaning_report, split_manifests, dataset_version]
+    gates:
+      - "No source group crosses splits"
+      - "Every exclusion has a recorded reason"
+  - id: 4
+    name: "Mask generation and human annotation"
+    inputs: [frozen_splits, training_ground_truth, test_damage_images]
+    actions:
+      - "Generate reproducible training masks and damaged inputs"
+      - "Human-review and freeze test annotations"
+      - "Register morphology labels and mask coverage"
+    outputs: [training_masks, damaged_inputs, frozen_test_annotations]
+    gates:
+      - "Dimensions, values and fill conventions are consistent"
+      - "Synthetic training masks and real test masks are distinct"
+  - id: 5
+    name: "Environment freeze and adapter verification"
+    inputs: [source_code, dependencies, base_model, adapter_checkpoint]
+    actions:
+      - "Pin code, dependencies, model revision and hardware"
+      - "Verify all target modules and adapter activation"
+      - "Compare outputs with and without the adapter"
+      - "Stop on silent fallback"
+    outputs: [environment_lock, target_module_report, activation_report]
+    gates:
+      - "All target modules match"
+      - "Adapter activation is verified"
+      - "Clean-environment smoke test passes"
+  - id: 6
+    name: "Controlled training"
+    inputs: [frozen_splits, verified_model_config, protocol]
+    actions:
+      - "Run base and traditional baselines"
+      - "Change only preregistered independent variables"
+      - "Align sample size and epochs across data-source arms"
+      - "Select checkpoints on validation data only"
+    outputs: [training_logs, selected_checkpoint, configuration_snapshot]
+    gates:
+      - "No unregistered comparison variable"
+      - "Test data is not used for tuning"
+      - "Unexecuted experiments remain planned"
+  - id: 7
+    name: "Unified inference and raw outputs"
+    inputs: [frozen_test_set, selected_checkpoint, inference_config]
+    actions:
+      - "Use identical preprocessing, sampler, steps, prompts and seeds"
+      - "Preserve raw decoded outputs separately from composites"
+      - "Hash outputs and record all failures"
+    outputs: [raw_outputs, composite_outputs, inference_manifest]
+    gates:
+      - "Primary evaluation uses raw decoded outputs"
+      - "No silent sample exclusion"
+  - id: 8
+    name: "Evaluation and expert review"
+    inputs: [raw_outputs, ground_truth, test_masks, evaluation_code]
+    actions:
+      - "Report full-image PSNR, SSIM and LPIPS"
+      - "Separate region-only diagnostics from full-canvas composite diagnostics"
+      - "Report per-sample, stratified and failure results"
+      - "Conduct randomized blind expert review"
+    outputs: [metrics_csv, evaluation_report, failure_cases, review_record]
+    gates:
+      - "Output type, region, dataset version and sample count are explicit"
+      - "Metrics do not replace expert judgment"
+  - id: 9
+    name: "Publication and archiving"
+    inputs: [run_records, review_record, license_matrix]
+    actions:
+      - "Label AI-generated content and link provenance"
+      - "Prepare model card, data card and limitations"
+      - "Run credential, license, link and clean-clone checks"
+    outputs: [release_manifest, model_card, data_card, release_decision]
+    gates:
+      - "No credentials, personal paths or unapproved third-party assets"
+      - "Clean-clone verification passes"
+      - "Publication decision and unresolved limits are recorded"
+controlled_data_source_experiment:
+  arms:
+    original: "Verified original scans after screening and human review"
+    processed: "Explicitly registered AI-processed or otherwise processed images"
+    unresolved: "Quarantined and excluded from training"
+  constants:
+    - sample_size
+    - optimization_budget_definition
+    - model_configuration
+    - frozen_test_set
+    - inference_configuration
+  pairing: "Prefer paired samples derived from the same base image and separate processing types"
+  unpaired_design: "Exploratory only; stratify by source institution, image content and processing type"
+  decision_rules: "Preregister before training; report supporting and contradicting outcomes"
+release_policy:
+  third_party_images_included: false
+  third_party_pdfs_included: false
+  model_weights_included: false
+  credentials_included: false
+  physical_conservation_advice: false
